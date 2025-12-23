@@ -1,5 +1,6 @@
 import { JSONFilePreset } from "lowdb/node";
-import { Client } from "./client.js";
+import { Client } from "../domain/client.js";
+
 export class ClientRepository {
   public async getById(id: string): Promise<Client | null> {
     const db = await JSONFilePreset("db.json", {

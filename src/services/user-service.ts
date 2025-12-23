@@ -1,8 +1,9 @@
 import { JSONFilePreset } from "lowdb/node";
 import { nanoid } from "nanoid";
-import { ClientRepository } from "./client-repository.js";
-import { Client } from "./client.js";
-import { User } from "./user.js";
+import { ClientRepository } from "../repositories/client-repository";
+import { Client } from "../domain/client";
+import { User } from "../domain/user";
+import { CachedClientRepository } from "../repositories/cached-user-repository";
 
 export class UserService {
   public async AddUser(
@@ -51,7 +52,8 @@ export class UserService {
     }
 
     const clientRepository = new ClientRepository();
-    const client = await clientRepository.getById(clientId);
+    const cachedRepository = new CachedClientRepository(clientRepository);
+    const client = await cachedRepository.getById(clientId);
     if (!client) {
       console.error("Client not found");
       return false;

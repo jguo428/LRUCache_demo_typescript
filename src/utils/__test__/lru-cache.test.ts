@@ -1,4 +1,4 @@
-import { createLRUCacheProvider } from '../src/lru-cache.js'
+import { createLRUCacheProvider } from '../lru-cache'
 
 const sleep = (timeoutInMS: number) => new Promise((resolve) => setTimeout(resolve, timeoutInMS))
 
