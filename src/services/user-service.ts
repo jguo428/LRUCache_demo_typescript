@@ -1,9 +1,11 @@
 import { JSONFilePreset } from "lowdb/node";
 import { nanoid } from "nanoid";
 import { ClientRepository } from "../repositories/client-repository";
+import { UserRepository } from "../repositories/user-repository";
 import { Client } from "../domain/client";
 import { User } from "../domain/user";
-import { CachedClientRepository } from "../repositories/cached-user-repository";
+import { CachedUserRepository } from "../repositories/cached-user-repository";
+import { CachedClientRepository } from "../repositories/cached-client-repository";
 
 export class UserService {
   public async AddUser(
@@ -13,6 +15,7 @@ export class UserService {
     dateOfBirth: Date,
     clientId: string
   ): Promise<boolean> {
+
     const db = await JSONFilePreset("db.json", {
       clients: [] as Client[],
       users: [] as User[],
@@ -25,15 +28,20 @@ export class UserService {
       return false;
     }
 
-    const users = db.data.users as User[];
-    let u: User | null = null;
-    for (let i = 0; i < users.length; i++) {
-      if (users[i].email === email) {
-        u = users[i];
-        break;
-      }
-    }
-    if (u) {
+    // const users = db.data.users as User[];
+    // let u: User | null = null;
+    // for (let i = 0; i < users.length; i++) {
+    //   if (users[i].email === email) {
+    //     u = users[i];
+    //     break;
+    //   }
+    // }
+
+    const userRepostory = new UserRepository();
+    const cachedUserRepository = new CachedUserRepository(userRepostory);
+    let u = cachedUserRepository.getUserByEmail(email);
+
+    if (u !== null) {
       return false;
     }
 
@@ -54,6 +62,7 @@ export class UserService {
     const clientRepository = new ClientRepository();
     const cachedRepository = new CachedClientRepository(clientRepository);
     const client = await cachedRepository.getById(clientId);
+
     if (!client) {
       console.error("Client not found");
       return false;
@@ -106,33 +115,46 @@ export class UserService {
     }
     u = user;
     await db.write();
+    
+    const userRepostory = new UserRepository();
+    const cachedRepository = new CachedUserRepository(userRepostory);
+    cachedRepository.save(user);
+
     return true;
   }
 
   public async GetAllUsers(): Promise<User[]> {
-    const db = await JSONFilePreset("db.json", {
-      clients: [] as Client[],
-      users: [] as User[],
-    });
-    return db.data.users as User[];
+    // const db = await JSONFilePreset("db.json", {
+    //   clients: [] as Client[],
+    //   users: [] as User[],
+    // });
+    // return db.data.users as User[];
+
+    const userRepostory = new UserRepository();
+    const cachedRepository = new CachedUserRepository(userRepostory);
+    return cachedRepository.getAll();
   }
 
   public async GetUserByEmail(email: string): Promise<User | null> {
-    const db = await JSONFilePreset("db.json", {
-      clients: [] as Client[],
-      users: [] as User[],
-    });
-    const users = db.data.users as User[];
-    let u: User | null = null;
-    for (let i = 0; i < users.length; i++) {
-      if (users[i].email === email) {
-        u = users[i];
-        break;
-      }
-    }
-    if (!u) {
-      return null;
-    }
-    return u;
+    // const db = await JSONFilePreset("db.json", {
+    //   clients: [] as Client[],
+    //   users: [] as User[],
+    // });
+    // const users = db.data.users as User[];
+    // let u: User | null = null;
+    // for (let i = 0; i < users.length; i++) {
+    //   if (users[i].email === email) {
+    //     u = users[i];
+    //     break;
+    //   }
+    // }
+    // if (!u) {
+    //   return null;
+    // }
+    // return u;
+
+    const userRepostory = new UserRepository();
+    const cachedRepository = new CachedUserRepository(userRepostory);
+    return cachedRepository.getUserByEmail(email);
   }
 }

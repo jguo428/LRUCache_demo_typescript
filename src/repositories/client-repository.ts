@@ -32,4 +32,25 @@ export class ClientRepository {
     const clients = db.data.clients as Client[];
     return clients;
   }
+
+  public async save(client: Client): Promise<void> {
+      const db = await JSONFilePreset("db.json", {
+        clients: [],
+        users: [],
+      });
+      const clients = db.data.clients as Client[];
+  
+      const existingIndex = clients.findIndex(u => u.id === client.id);
+      if (existingIndex > 0) {
+        // update existing client
+        clients.push(client);
+      }
+      else {
+        // insert new client
+        clients.push(client);
+      }
+  
+      // persist changes to disk
+      await db.write();
+    }
 }
